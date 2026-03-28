@@ -151,7 +151,7 @@ const App = () => {
         <div>
           <h1 className="text-3xl font-bold text-indigo-700 flex items-center gap-2">
             <Award className="w-8 h-8 text-indigo-500" />
-            게임으로 체험하는 수학 원리
+            게임으로 체험하는 수학 원리 탐구
           </h1>
           <p className="text-slate-500 mt-1">10가지 수학적 원리를 직접 조작하며 깨우쳐보세요.</p>
         </div>
@@ -418,16 +418,24 @@ const SieveSimulator = ({ onComplete, status }) => {
 // 2. 피보나치 수열 찾기
 const FibonacciSimulator = ({ onComplete }) => {
   const [val, setVal] = useState("");
-  const sequence = [1, 1, 2, 3, 5, 8, 13];
+  
+  // 시작 위치를 무작위로 설정하여 매번 다른 수열 제시
+  const [seqData] = useState(() => {
+    const fullSeq = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377];
+    const startIdx = Math.floor(Math.random() * 6);
+    const sequence = fullSeq.slice(startIdx, startIdx + 7);
+    const answer = sequence[sequence.length - 1] + sequence[sequence.length - 2];
+    return { sequence, answer };
+  });
   
   const check = () => { 
-    if (parseInt(val) === 21) onComplete(); 
+    if (parseInt(val) === seqData.answer) onComplete(); 
   };
 
   return (
     <div className="text-center">
       <div className="flex flex-wrap justify-center gap-2 mb-8">
-        {sequence.map((s, idx) => (
+        {seqData.sequence.map((s, idx) => (
           <div key={idx} className="w-12 h-12 bg-white border-2 border-indigo-100 rounded-xl flex items-center justify-center text-lg font-black text-indigo-600 shadow-sm">
             {s}
           </div>
@@ -453,7 +461,8 @@ const FibonacciSimulator = ({ onComplete }) => {
 // 3. 이진수 암호 해독
 const BinarySimulator = ({ onComplete, status }) => {
   const [bits, setBits] = useState([0, 0, 0, 0, 0, 0]);
-  const target = 42;
+  // 1부터 63 사이의 난수를 목표 숫자로 설정
+  const [target] = useState(() => Math.floor(Math.random() * 63) + 1);
   const current = bits.reduce((acc, b, i) => acc + b * Math.pow(2, 5 - i), 0);
 
   useEffect(() => {
@@ -493,7 +502,8 @@ const BinarySimulator = ({ onComplete, status }) => {
 
 // 4. 황금비율의 신비
 const GoldenRatioSimulator = ({ onComplete }) => {
-  const [w, setW] = useState(100);
+  // 시작 슬라이더 위치를 무작위로 설정 (50 ~ 150)
+  const [w, setW] = useState(() => Math.floor(Math.random() * 100) + 50);
   const ratio = (w / 100).toFixed(3);
   
   useEffect(() => { 
@@ -550,7 +560,7 @@ const StatSimulator = ({ onComplete }) => {
 // 6. 몬티 홀 문제
 const MontyHallSimulator = ({ onComplete }) => {
   const [step, setStep] = useState(1); // 1: pick, 2: decide, 3: result
-  const [car] = useState(Math.floor(Math.random() * 3));
+  const [car, setCar] = useState(() => Math.floor(Math.random() * 3));
   const [pick, setPick] = useState(null);
   const [opened, setOpened] = useState(null);
   
@@ -560,6 +570,13 @@ const MontyHallSimulator = ({ onComplete }) => {
     do { open = Math.floor(Math.random() * 3); } while (open === i || open === car);
     setOpened(open);
     setStep(2);
+  };
+
+  const resetSimulation = () => {
+    setStep(1);
+    setCar(Math.floor(Math.random() * 3));
+    setPick(null);
+    setOpened(null);
   };
 
   return (
@@ -585,7 +602,7 @@ const MontyHallSimulator = ({ onComplete }) => {
         </div>
       )}
       {step === 3 && (
-        <button onClick={() => window.location.reload()} className="text-indigo-600 text-sm font-bold underline">다른 문도 시도해보기</button>
+        <button onClick={resetSimulation} className="text-indigo-600 text-sm font-bold underline">다른 문도 시도해보기</button>
       )}
     </div>
   );
@@ -681,6 +698,9 @@ const FractalSimulator = ({ onComplete }) => {
   const canvasRef = useRef(null);
   const [depth, setDepth] = useState(4);
   
+  // 나뭇가지가 갈라지는 각도를 무작위로 주어 매번 형태가 다른 나무 생성
+  const [branchAngle] = useState(() => (Math.random() * 0.2) + 0.35); // 0.35 ~ 0.55 radian
+  
   useEffect(() => {
     const ctx = canvasRef.current.getContext('2d');
     ctx.clearRect(0, 0, 400, 400);
@@ -693,8 +713,8 @@ const FractalSimulator = ({ onComplete }) => {
       ctx.moveTo(x, y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
-      draw(x2, y2, len * 0.75, angle - 0.45, d - 1);
-      draw(x2, y2, len * 0.75, angle + 0.45, d - 1);
+      draw(x2, y2, len * 0.75, angle - branchAngle, d - 1);
+      draw(x2, y2, len * 0.75, angle + branchAngle, d - 1);
     };
     ctx.strokeStyle = '#6366f1';
     ctx.lineCap = 'round';
@@ -799,7 +819,8 @@ const SierpinskiSimulator = ({ onComplete, status }) => {
 
 // 10. 콜라츠 추측
 const CollatzSimulator = ({ onComplete }) => {
-  const [num, setNum] = useState(7);
+  // 시작 숫자를 10 ~ 60 사이의 무작위 값으로 설정
+  const [num, setNum] = useState(() => Math.floor(Math.random() * 50) + 10);
   const [seq, setSeq] = useState([]);
   
   const run = () => {
